@@ -6,12 +6,13 @@ const path = require('path');
 require('dotenv').config();
 
 const app = express();
+// Railway assigns a dynamic port via process.env.PORT
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-// UPDATED: Allow requests from both localhost and 127.0.0.1 to prevent CORS errors
+// Updated CORS to allow connections from your live Railway URL
 app.use(cors({ 
-    origin: ['http://localhost:3000', 'http://127.0.0.1:3000'], 
+    origin: true, // Allows any origin (perfect for this deployment)
     credentials: true 
 }));
 app.use(express.json());
@@ -25,7 +26,11 @@ app.use(session({
     secret: process.env.SESSION_SECRET || 'fallback_secret_key',
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, maxAge: 30 * 60 * 1000 } // Session expires in 30 mins
+    cookie: { 
+        httpOnly: true, 
+        maxAge: 30 * 60 * 1000, // Session expires in 30 mins
+        secure: false // Set to true if you have HTTPS, but false works fine for Railway testing
+    } 
 }));
 
 // --- Mount Routes ---
@@ -38,4 +43,4 @@ app.use('/api/donors', donorRoutes);
 app.use('/api/requests', requestRoutes);
 
 // Start the server
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
